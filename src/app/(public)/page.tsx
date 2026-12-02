@@ -4,6 +4,7 @@ import { getPartners, getPlatformCounters, getPublicEvents } from "@/lib/queries
 import { PartnerMarquee } from "@/components/partners/PartnerMarquee";
 import { CountUp } from "@/components/ui/CountUp";
 import { Slider } from "@/components/ui/Slider";
+import { EventStack, type StackItem } from "@/components/ui/EventStack";
 import { eventSlides } from "@/lib/slides";
 import { createClient } from "@/lib/supabase/server";
 import { EventCard } from "@/components/site/EventCard";
@@ -11,7 +12,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Countdown } from "@/components/ui/Countdown";
 import { LiveRanking } from "@/components/live/LiveRanking";
 import { VoteTicker } from "@/components/live/VoteFeed";
-import { fcfa } from "@/lib/format";
+import { EVENT_TYPE_LABELS, fcfa, num } from "@/lib/format";
 import type { Candidate, Category } from "@/lib/types";
 
 export const revalidate = 30;
@@ -49,8 +50,23 @@ export default async function Home() {
   }
 
   // Image du bandeau : choisie dans le backoffice, sinon la photo « sur scène » du candidat en tête, sinon la couverture
-  const leader = feat ? [...feat.cands].sort((a, b) => Number(feat!.stats.find((x) => x.candidate_id === b.id)?.total_votes ?? 0) - Number(feat!.stats.find((x) => x.candidate_id === a.id)?.total_votes ?? 0))[0] : null;
-  const heroImage = (settings.content.heroImage as string | undefined) || featured?.cover_url || leader?.gallery?.[1] || null;
+  // Pile d'événements du bandeau : votes ouverts d'abord, l'image choisie dans le backoffice en tête si elle existe
+  const now = new Date();
+  const stackEvents = events
+    .filter((e) => e.cover_url)
+    .sort((a, b) => Number(!!a.vote_closes_at && new Date(a.vote_closes_at) < now) - Number(!!b.vote_closes_at && new Date(b.vote_closes_at) < now) || b.total_votes - a.total_votes)
+    .slice(0, 6);
+  const stackItems: StackItem[] = stackEvents.map((e, k) => {
+    const closed = e.status === "closed" || (!!e.vote_closes_at && new Date(e.vote_closes_at) < now);
+    return {
+      image: k === 0 && settings.content.heroImage ? (settings.content.heroImage as string) : e.cover_url!,
+      title: e.title,
+      href: e.modes.includes("election") ? `/election/${e.slug}` : `/e/${e.slug}`,
+      badge: `${EVENT_TYPE_LABELS[e.event_type]} · ${closed ? "Résultats" : "Votes ouverts"}`,
+      price: !closed && e.price_per_vote_xof > 0 ? e.price_per_vote_xof : undefined,
+      meta: [e.location, e.total_votes ? `${num(e.total_votes)} votes` : null].filter(Boolean).join(" · "),
+    };
+  });
   // Diaporama : diapositives du backoffice, sinon les événements à la une
   const slides = settings.slides.length ? settings.slides : eventSlides(events);
   const blocks: Record<string, React.ReactNode> = {
@@ -77,21 +93,13 @@ export default async function Home() {
               <span className="flex items-center gap-2"><Check />Anti-fraude en temps réel</span>
             </div>
           </div>
-          <div className={`relative min-w-0 flex-[1_1_420px] ${heroImage ? "sm:h-[500px] lg:h-[540px]" : ""}`}>
-          {heroImage && (
-            <div className="av-tilt-in av-glow-border absolute right-0 top-0 hidden h-[78%] w-[80%] overflow-hidden rounded-[28px] shadow-[0_50px_100px_-20px_rgba(0,0,0,.7)] sm:block" style={{ "--av-delay": ".1s" } as React.CSSProperties}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={heroImage} alt="" className="av-kenburns h-full w-full object-cover" />
-              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-[rgba(5,8,22,.7)] via-transparent to-transparent" />
+          {stackItems.length > 0 ? (
+            <div className="av-tilt-in relative h-[420px] min-w-0 flex-[1_1_420px] sm:h-[500px] lg:h-[540px]" style={{ "--av-delay": ".15s" } as React.CSSProperties}>
+              <EventStack items={stackItems} />
             </div>
-          )}
-          {heroImage && featured && featured.price_per_vote_xof > 0 && (
-            <div className="av-scale-in av-glass absolute right-[-10px] top-8 z-20 hidden rounded-2xl px-4 py-3 text-center shadow-2xl sm:block" style={{ "--av-delay": ".6s" } as React.CSSProperties}>
-              <div className="font-mono text-2xl font-bold">{featured.price_per_vote_xof} F</div>
-              <div className="text-[11px] font-semibold tracking-[0.15em] text-[#8A97B4]">PAR VOTE</div>
-            </div>
-          )}
-          <div className={`av-fade-up av-glass av-glow-border z-10 flex flex-col gap-4 rounded-[22px] p-[22px] shadow-[0_40px_80px_-10px_rgba(0,0,0,.75)] ${heroImage ? "sm:absolute sm:bottom-0 sm:left-0 sm:w-[min(100%,370px)]" : ""}`} style={{ "--av-delay": ".3s" } as React.CSSProperties}>
+          ) : (
+          <div className="relative min-w-0 flex-[1_1_420px]">
+          <div className="av-fade-up av-glass av-glow-border z-10 flex flex-col gap-4 rounded-[22px] p-[22px] shadow-[0_40px_80px_-10px_rgba(0,0,0,.75)]" style={{ "--av-delay": ".3s" } as React.CSSProperties}>
             {featured && feat ? (
               <>
                 <div className="flex items-center justify-between gap-3">
@@ -118,6 +126,7 @@ export default async function Home() {
             )}
           </div>
           </div>
+          )}
         </div>
         <div className="relative mx-auto max-w-[1240px] px-5 pb-14">
           <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur md:grid-cols-4">
