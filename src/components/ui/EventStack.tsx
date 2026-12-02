@@ -92,7 +92,7 @@ export function EventStack({ items }: { items: StackItem[] }) {
                     {it.badge && <span className="av-fade-up self-start rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wide text-white backdrop-blur">{it.badge}</span>}
                     <h3 className="av-fade-up m-0 text-[clamp(20px,2.2vw,26px)] font-bold leading-tight text-white" style={{ "--av-delay": ".08s" } as React.CSSProperties}>{it.title}</h3>
                     {it.meta && <p className="av-fade-up m-0 text-sm text-[#CBD5E1]" style={{ "--av-delay": ".14s" } as React.CSSProperties}>{it.meta}</p>}
-                    <Link href={it.href} className="av-btn av-fade-up mt-1 self-start rounded-xl bg-white px-4 py-2 text-sm font-bold text-ink" style={{ "--av-delay": ".2s" } as React.CSSProperties}>
+                    <Link href={it.href} className="av-btn av-fade-up mt-1 self-start rounded-xl bg-white px-4 py-2 text-sm font-bold" style={{ "--av-delay": ".2s", color: "#0B1B33" } as React.CSSProperties}>
                       Voir l&apos;événement →
                     </Link>
                   </div>
