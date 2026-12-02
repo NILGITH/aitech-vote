@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { parseGallery, safeImageUrl } from "@/lib/media";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -63,7 +64,7 @@ export async function updateEvent(eventId: string, _: ActionState, f: FormData):
       description: s(f, "description") || null,
       event_type: s(f, "event_type"),
       location: s(f, "location") || null,
-      cover_url: s(f, "cover_url") || null,
+      cover_url: safeImageUrl(s(f, "cover_url")),
       starts_at: dt(f, "starts_at"),
       vote_opens_at: dt(f, "vote_opens_at"),
       vote_closes_at: dt(f, "vote_closes_at"),
@@ -128,7 +129,8 @@ export async function saveCandidate(eventId: string, candidateId: string | null,
     code,
     display_name: s(f, "display_name"),
     bio: s(f, "bio") || null,
-    photo_url: s(f, "photo_url") || null,
+    photo_url: safeImageUrl(s(f, "photo_url")),
+    gallery: parseGallery(f.get("gallery")),
     video_url: s(f, "video_url") || null,
     social,
   };

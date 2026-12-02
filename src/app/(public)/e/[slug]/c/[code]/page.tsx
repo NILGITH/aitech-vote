@@ -8,6 +8,7 @@ import { getVoterSession } from "@/lib/voter-session";
 import { maskPhone } from "@/lib/phone";
 import { Avatar } from "@/components/ui/Avatar";
 import { VoteFlow } from "@/components/vote/VoteFlow";
+import { Gallery } from "@/components/ui/Slider";
 import { num } from "@/lib/format";
 import type { Candidate, EventRow } from "@/lib/types";
 
@@ -59,6 +60,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ slug
             {e.show_live_results && <p className="m-0 mt-1 text-sm font-semibold text-success">{num(d.votes)} votes</p>}
           </div>
         </div>
+        {(cand.gallery?.length ?? 0) > 0 && <div className="av-tilt-in" style={{ "--av-delay": ".2s" } as React.CSSProperties}><Gallery images={cand.gallery} alt={cand.display_name} /></div>}
         {cand.bio && <p className="m-0 whitespace-pre-line leading-relaxed text-[#1E2B45]">{cand.bio}</p>}
         {cand.video_url && (
           <a href={cand.video_url} target="_blank" rel="noopener noreferrer" className="self-start rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold">Voir la vidéo ↗</a>

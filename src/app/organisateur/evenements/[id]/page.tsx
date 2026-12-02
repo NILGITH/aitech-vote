@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ActionForm, Input, Toggle, Badge } from "@/components/ui/Field";
 import { RangeField } from "@/components/org/EventTabs";
+import { ImageUpload } from "@/components/ui/ImageUpload";
 import { updateEvent } from "../../actions";
 import { EVENT_TYPE_LABELS, MODE_LABELS } from "@/lib/format";
 import type { EventRow } from "@/lib/types";
@@ -38,7 +39,7 @@ export default async function EventSettings({ params }: { params: Promise<{ id: 
             <textarea id="description" name="description" rows={4} defaultValue={e!.description ?? ""} className="av-input" />
           </div>
           <Input label="Lieu" name="location" defaultValue={e!.location ?? ""} placeholder="Abidjan" />
-          <Input label="Image de couverture (lien)" name="cover_url" defaultValue={e!.cover_url ?? ""} placeholder="https://…" />
+          <ImageUpload label="Image de couverture" name="cover_url" defaultValue={e!.cover_url} scope="event" eventId={e!.id} aspect="16/7" hint="Format paysage conseillé (1600 × 700 px)." />
           <div className="grid gap-4 sm:grid-cols-3">
             <Input label="Date de la finale" name="starts_at" type="datetime-local" defaultValue={local(e!.starts_at)} />
             <Input label="Ouverture du vote" name="vote_opens_at" type="datetime-local" defaultValue={local(e!.vote_opens_at)} />

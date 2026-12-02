@@ -79,7 +79,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           slug={slug}
           eventId={e.id}
           categories={categories.map((c) => ({ id: c.id, name: c.name }))}
-          candidates={candidates.map((c) => ({ id: c.id, display_name: c.display_name, code: c.code, photo_url: c.photo_url, category_id: c.category_id, bio: c.bio }))}
+          candidates={candidates.map((c) => ({ id: c.id, display_name: c.display_name, code: c.code, photo_url: c.photo_url, gallery: c.gallery ?? [], category_id: c.category_id, bio: c.bio }))}
           initial={Object.values(stats).map((s) => ({ candidate_id: s.candidate_id, category_id: s.category_id, total_votes: s.total_votes }))}
           canVote={open && voteModes}
           showResults={e.show_live_results}

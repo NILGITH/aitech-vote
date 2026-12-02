@@ -252,6 +252,14 @@ begin
 end
 $seed$;
 
+-- Galerie de 3 images par candidat de démonstration
+update public.candidates c set gallery = array[
+  '/demo/avatars/' || lower(e.short_code) || '-' || lower(c.code) || '-g1.svg',
+  '/demo/avatars/' || lower(e.short_code) || '-' || lower(c.code) || '-g2.svg',
+  '/demo/avatars/' || lower(e.short_code) || '-' || lower(c.code) || '-g3.svg']
+from public.events e
+where e.id = c.event_id and c.photo_url like '/demo/%';
+
 select e.short_code, e.status, count(distinct c.id) candidats,
        (select count(*) from public.payments p where p.event_id = e.id) paiements,
        (select coalesce(sum(total_votes),0) from public.candidate_stats s where s.event_id = e.id) votes,

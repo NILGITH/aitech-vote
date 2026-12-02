@@ -1,18 +1,27 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getCurrentProfile } from "@/lib/auth";
+import { getSettings } from "@/lib/settings";
 
 export async function Header() {
-  const profile = await getCurrentProfile().catch(() => null);
+  const [profile, settings] = await Promise.all([getCurrentProfile().catch(() => null), getSettings()]);
+  const logo = settings.theme.logo_url;
   const space = profile?.role === "super_admin" ? "/admin" : profile?.role === "jury" ? "/jury" : "/organisateur";
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3.5">
         <Link href="/" className="mr-auto flex items-center gap-2.5 no-underline">
-          <Image src="/mark.png" alt="" width={40} height={26} priority />
-          <span className="font-heading text-xl font-bold">
-            Aitech <span className="text-primary">Vote</span>
-          </span>
+          {logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo} alt="Aitech Vote" className="h-10 w-auto max-w-[200px] object-contain" />
+          ) : (
+            <>
+              <Image src="/mark.png" alt="" width={40} height={26} priority />
+              <span className="font-heading text-xl font-bold">
+                Aitech <span className="text-primary">Vote</span>
+              </span>
+            </>
+          )}
         </Link>
         <nav aria-label="Navigation principale" className="hidden gap-6 text-[15px] font-medium text-[#1E2B45] md:flex">
           <Link href="/evenements" className="hover:text-primary">Événements</Link>

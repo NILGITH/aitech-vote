@@ -6,6 +6,7 @@ import type { Plan, SiteSettings } from "@/lib/types";
 export const DEFAULT_SETTINGS: SiteSettings = {
   theme: { primary: "#1F6FE5", accent: "#F2A516", ink: "#0B1B33", headingFont: "Sora", radius: 16, animation: "soft" },
   home_sections: [
+    { key: "slides", label: "Diaporama", visible: true },
     { key: "hero", label: "Bandeau principal", visible: true },
     { key: "feed", label: "Fil des votes en direct", visible: true },
     { key: "events", label: "Événements en cours", visible: true },
@@ -20,6 +21,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     heroHighlight: "Des résultats que tout le monde peut vérifier.",
     heroText: "La plateforme de vote des concours, awards et élections en Afrique de l'Ouest. Paiement par Wave, Orange Money, MTN, Moov ou carte, sans créer de compte.",
   },
+  slides: [],
 };
 
 export const getSettings = cache(async (): Promise<SiteSettings> => {
@@ -33,6 +35,7 @@ export const getSettings = cache(async (): Promise<SiteSettings> => {
       modules: { ...DEFAULT_SETTINGS.modules, ...(data.modules ?? {}) },
       payment_methods: { ...DEFAULT_SETTINGS.payment_methods, ...(data.payment_methods ?? {}) },
       content: { ...DEFAULT_SETTINGS.content, ...(data.content ?? {}) },
+      slides: Array.isArray(data.slides) ? data.slides : [],
     };
   } catch {
     return DEFAULT_SETTINGS;

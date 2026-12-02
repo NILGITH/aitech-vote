@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { safeImageUrl } from "@/lib/media";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/auth";
 import { saveCredential, type Provider, PROVIDER_FIELDS, getCredential, markTested } from "@/lib/credentials";
@@ -102,12 +103,22 @@ export async function saveAppearance(_: ActionState, f: FormData): Promise<Actio
     headingFont: ["Sora", "Poppins", "Montserrat"].includes(s(f, "headingFont")) ? s(f, "headingFont") : "Sora",
     radius: Math.min(28, Math.max(0, Math.round(num(f, "radius") || 16))),
     animation: ["none", "soft", "dynamic"].includes(s(f, "animation")) ? s(f, "animation") : "soft",
+    logo_url: safeImageUrl(s(f, "logo_url")),
   };
+  const slides = s(f, "slides_order").split(",").filter(Boolean).slice(0, 8)
+    .map((k) => ({
+      image: safeImageUrl(s(f, `slide_${k}_image`)) ?? "",
+      title: s(f, `slide_${k}_title`).slice(0, 120),
+      text: s(f, `slide_${k}_text`).slice(0, 300) || undefined,
+      cta_label: s(f, `slide_${k}_cta_label`).slice(0, 40) || undefined,
+      cta_href: /^\/(?!\/)/.test(s(f, `slide_${k}_cta_href`)) || /^https:\/\//.test(s(f, `slide_${k}_cta_href`)) ? s(f, `slide_${k}_cta_href`) : undefined,
+    }))
+    .filter((x) => x.image && x.title);
   const order = s(f, "sections_order").split(",").filter(Boolean);
-  const labels: Record<string, string> = { hero: "Bandeau principal", feed: "Fil des votes en direct", events: "Événements en cours", modes: "Cinq façons de voter", steps: "Voter en 3 étapes", pricing: "Tarifs" };
+  const labels: Record<string, string> = { slides: "Diaporama", hero: "Bandeau principal", feed: "Fil des votes en direct", events: "Événements en cours", modes: "Cinq façons de voter", steps: "Voter en 3 étapes", pricing: "Tarifs" };
   const home_sections = order.filter((k) => labels[k]).map((key) => ({ key, label: labels[key], visible: f.get(`sec_${key}`) === "on" }));
   const content = { heroTitle: s(f, "heroTitle"), heroHighlight: s(f, "heroHighlight"), heroText: s(f, "heroText") };
-  const { error } = await createAdminClient().from("site_settings").update({ theme, home_sections, content, updated_by: me.id, updated_at: new Date().toISOString() }).eq("id", 1);
+  const { error } = await createAdminClient().from("site_settings").update({ theme, home_sections, content, slides, updated_by: me.id, updated_at: new Date().toISOString() }).eq("id", 1);
   if (error) return { error: error.message };
   await audit(me.id, "settings.appearance", "site_settings", "1", { theme });
   revalidatePath("/", "layout");

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getPlans, getSettings } from "@/lib/settings";
 import { getPlatformCounters, getPublicEvents } from "@/lib/queries";
 import { CountUp } from "@/components/ui/CountUp";
+import { Slider } from "@/components/ui/Slider";
+import { eventSlides } from "@/lib/slides";
 import { createClient } from "@/lib/supabase/server";
 import { EventCard } from "@/components/site/EventCard";
 import { Reveal } from "@/components/ui/Reveal";
@@ -44,7 +46,10 @@ export default async function Home() {
     if (cats?.[0]) feat = { cat: cats[0] as Category, cands: (cands ?? []) as Candidate[], stats: (stats ?? []).map((s) => ({ ...s, total_votes: Number(s.total_votes) })) };
   }
 
+  // Diaporama : diapositives du backoffice, sinon les événements à la une
+  const slides = settings.slides.length ? settings.slides : eventSlides(events);
   const blocks: Record<string, React.ReactNode> = {
+    slides: slides.length ? <Slider key="slides" slides={slides} label="À la une" /> : null,
     hero: (
       <section key="hero" className="relative overflow-hidden bg-ink text-white">
         {featured?.cover_url && (
@@ -249,5 +254,7 @@ export default async function Home() {
     ) : null,
   };
 
-  return <>{sections.map((s) => blocks[s.key] ?? null)}</>;
+  // Le diaporama s'affiche en tête, sauf si l'administrateur l'a placé ou masqué dans l'ordre des sections
+  const ordered = settings.home_sections.some((s) => s.key === "slides") ? sections : [{ key: "slides", label: "Diaporama", visible: true }, ...sections];
+  return <>{ordered.map((s) => blocks[s.key] ?? null)}</>;
 }

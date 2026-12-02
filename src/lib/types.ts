@@ -51,6 +51,7 @@ export type Candidate = {
   display_name: string;
   bio: string | null;
   photo_url: string | null;
+  gallery: string[];
   video_url: string | null;
   social: Record<string, string>;
   position: number;
@@ -60,7 +61,7 @@ export type Candidate = {
 
 export type CandidateStat = { candidate_id: string; event_id: string; category_id: string; paid_votes: number; free_votes: number; total_votes: number };
 
-export type Theme = { primary: string; accent: string; ink: string; headingFont: string; radius: number; animation: "none" | "soft" | "dynamic" };
+export type Theme = { primary: string; accent: string; ink: string; headingFont: string; radius: number; animation: "none" | "soft" | "dynamic"; logo_url?: string | null };
 export type HomeSection = { key: string; label: string; visible: boolean };
 export type SiteSettings = {
   theme: Theme;
@@ -68,7 +69,9 @@ export type SiteSettings = {
   modules: Record<string, boolean>;
   payment_methods: Record<string, boolean>;
   content: { heroTitle?: string; heroHighlight?: string; heroText?: string; [k: string]: unknown };
+  slides: Slide[];
 };
+export type Slide = { image: string; title: string; text?: string; cta_label?: string; cta_href?: string };
 
 export type Plan = {
   id: string;

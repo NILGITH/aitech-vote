@@ -1,7 +1,11 @@
 "use client";
 import { useActionState, useState } from "react";
 import type { ActionState } from "@/components/ui/Field";
-import type { SiteSettings } from "@/lib/types";
+import type { SiteSettings, Slide } from "@/lib/types";
+import { ImageUpload } from "@/components/ui/ImageUpload";
+
+type EditSlide = Slide & { id: string };
+const newId = () => Math.random().toString(36).slice(2, 9);
 
 const PRIMS = [["Bleu Aitech", "#1F6FE5"], ["Bleu nuit", "#1650B8"], ["Émeraude", "#0E7C66"], ["Violet", "#6D3FD0"], ["Bordeaux", "#B4235F"]];
 const ACCS = [["Or", "#F2A516"], ["Orange", "#FF8A3D"], ["Vert clair", "#5FD3A4"], ["Jaune", "#FFD027"], ["Rose", "#FF7AA8"]];
@@ -20,7 +24,9 @@ export function AppearanceEditor({ settings, action }: { settings: SiteSettings;
   const [anim, setAnim] = useState(t.animation);
   const [title, setTitle] = useState(settings.content.heroTitle ?? "");
   const [hl, setHl] = useState(settings.content.heroHighlight ?? "");
-  const [sections, setSections] = useState(settings.home_sections);
+  const [sections, setSections] = useState(settings.home_sections.some((x) => x.key === "slides") ? settings.home_sections : [{ key: "slides", label: "Diaporama", visible: true }, ...settings.home_sections]);
+  const [slides, setSlides] = useState<EditSlide[]>(settings.slides.map((x) => ({ ...x, id: newId() })));
+  const moveSlide = (i: number, d: number) => setSlides((a) => { const b = [...a]; const j = i + d; if (j < 0 || j >= b.length) return b; [b[i], b[j]] = [b[j], b[i]]; return b; });
   const [dev, setDev] = useState(0);
   const show = (k: string) => sections.find((s) => s.key === k)?.visible;
   const move = (i: number, d: number) => setSections((s) => { const a = [...s]; const j = i + d; if (j < 0 || j >= a.length) return a; [a[i], a[j]] = [a[j], a[i]]; return a; });
@@ -37,6 +43,7 @@ export function AppearanceEditor({ settings, action }: { settings: SiteSettings;
       <input type="hidden" name="radius" value={radius} />
       <input type="hidden" name="animation" value={anim} />
       <input type="hidden" name="sections_order" value={sections.map((s) => s.key).join(",")} />
+      <input type="hidden" name="slides_order" value={slides.map((x) => x.id).join(",")} />
       {sections.map((s) => s.visible && <input key={s.key} type="hidden" name={`sec_${s.key}`} value="on" />)}
 
       <div className="flex min-w-0 flex-col gap-4 xl:w-[420px] xl:flex-none">
@@ -45,7 +52,34 @@ export function AppearanceEditor({ settings, action }: { settings: SiteSettings;
           <label className="text-sm font-semibold">Titre principal<input name="heroTitle" value={title} onChange={(e) => setTitle(e.target.value)} className="av-input mt-1.5 h-11 font-normal" /></label>
           <label className="text-sm font-semibold">Phrase mise en valeur<input name="heroHighlight" value={hl} onChange={(e) => setHl(e.target.value)} className="av-input mt-1.5 h-11 font-normal" /></label>
           <label className="text-sm font-semibold">Texte d&apos;introduction<textarea name="heroText" rows={3} defaultValue={settings.content.heroText ?? ""} className="av-input mt-1.5 font-normal" /></label>
-          <p className="m-0 text-xs text-muted">Logo et favicon : remplacez les fichiers logo dans le dépôt (prochaine version : envoi depuis cet écran).</p>
+        </section>
+        <section className="av-card flex flex-col gap-3 p-5">
+          <h2 className="m-0 text-base font-bold">Logo</h2>
+          <ImageUpload label="Logo affiché dans l'en-tête" name="logo_url" defaultValue={t.logo_url} scope="site" aspect="4/1" hint="PNG transparent conseillé. Sans logo, le logo Aitech Vote s'affiche." />
+        </section>
+        <section className="av-card flex flex-col gap-3 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="m-0 text-base font-bold">Diaporama de l&apos;accueil</h2>
+            <button type="button" disabled={slides.length >= 8} onClick={() => setSlides((a) => [...a, { id: newId(), image: "", title: "" }])} className="av-btn rounded-lg bg-primary px-3 py-2 text-sm font-bold text-white disabled:opacity-40">+ Diapositive</button>
+          </div>
+          <p className="m-0 text-[13px] text-muted">Sans diapositive, l&apos;accueil affiche automatiquement les événements à la une. 8 diapositives maximum ; image et titre obligatoires.</p>
+          {slides.map((sl, i) => (
+            <div key={sl.id} className="flex flex-col gap-2.5 rounded-xl border border-line bg-[#FAFBFD] p-3">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold">Diapositive {i + 1}</span>
+                <button type="button" aria-label="Monter" onClick={() => moveSlide(i, -1)} disabled={i === 0} className="ml-auto h-8 w-8 rounded-lg border border-line bg-white disabled:opacity-30">↑</button>
+                <button type="button" aria-label="Descendre" onClick={() => moveSlide(i, 1)} disabled={i === slides.length - 1} className="h-8 w-8 rounded-lg border border-line bg-white disabled:opacity-30">↓</button>
+                <button type="button" onClick={() => setSlides((a) => a.filter((x) => x.id !== sl.id))} className="h-8 rounded-lg px-2 text-sm font-semibold text-danger">Supprimer</button>
+              </div>
+              <ImageUpload label="Image" name={`slide_${sl.id}_image`} defaultValue={sl.image} scope="site" aspect="16/7" hint="1920 × 840 px conseillé." />
+              <label className="text-sm font-semibold">Titre<input name={`slide_${sl.id}_title`} defaultValue={sl.title} maxLength={120} className="av-input mt-1.5 h-11 font-normal" /></label>
+              <label className="text-sm font-semibold">Texte<textarea name={`slide_${sl.id}_text`} defaultValue={sl.text ?? ""} rows={2} maxLength={300} className="av-input mt-1.5 font-normal" /></label>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <label className="text-sm font-semibold">Texte du bouton<input name={`slide_${sl.id}_cta_label`} defaultValue={sl.cta_label ?? ""} placeholder="Voter maintenant" className="av-input mt-1.5 h-11 font-normal" /></label>
+                <label className="text-sm font-semibold">Lien du bouton<input name={`slide_${sl.id}_cta_href`} defaultValue={sl.cta_href ?? ""} placeholder="/e/mon-evenement" className="av-input mt-1.5 h-11 font-normal" /></label>
+              </div>
+            </div>
+          ))}
         </section>
         <section className="av-card flex flex-col gap-3 p-5">
           <h2 className="m-0 text-base font-bold">Couleurs</h2>

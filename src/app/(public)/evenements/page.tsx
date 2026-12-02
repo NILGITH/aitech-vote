@@ -1,5 +1,7 @@
 import { getPublicEvents } from "@/lib/queries";
 import { EventCard } from "@/components/site/EventCard";
+import { Slider } from "@/components/ui/Slider";
+import { eventSlides } from "@/lib/slides";
 
 export const metadata = { title: "Événements" };
 export const revalidate = 30;
@@ -17,6 +19,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const all = await getPublicEvents(60);
   const events = type ? all.filter((e) => e.event_type === type) : all;
   return (
+    <>
+    <Slider slides={eventSlides(all)} label="Événements à la une" height="clamp(300px, 42vw, 440px)" />
     <div className="mx-auto max-w-[1240px] px-5 py-10">
       <h1 className="av-fade-up m-0 mb-2 text-[clamp(28px,4vw,40px)] font-extrabold">Événements</h1>
       <p className="m-0 mb-6 text-muted">Concours, awards et élections ouverts au vote.</p>
@@ -35,5 +39,6 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         <p className="av-card p-8 text-center text-muted">Aucun événement dans cette catégorie pour le moment.</p>
       )}
     </div>
+    </>
   );
 }

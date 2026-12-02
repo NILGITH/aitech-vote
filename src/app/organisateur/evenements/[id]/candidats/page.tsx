@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm, Badge, Input } from "@/components/ui/Field";
 import { Avatar } from "@/components/ui/Avatar";
+import { GalleryUpload, ImageUpload } from "@/components/ui/ImageUpload";
 import { deleteCandidate, requestAllConsents, requestConsent, saveCandidate } from "../../../actions";
 import { CONSENT_LABELS, dateFr } from "@/lib/format";
 import type { Candidate, Category } from "@/lib/types";
@@ -71,7 +72,10 @@ export default async function CandidatesPage({ params, searchParams }: { params:
             </div>
           </div>
           <div><label htmlFor="bio" className="av-label">Présentation</label><textarea id="bio" name="bio" rows={3} defaultValue={editing?.bio ?? ""} className="av-input" /></div>
-          <Input label="Photo (lien)" name="photo_url" defaultValue={editing?.photo_url ?? ""} placeholder="https://…" />
+          <div className="grid gap-3 sm:grid-cols-[140px_1fr]">
+            <ImageUpload label="Photo de profil" name="photo_url" defaultValue={editing?.photo_url} scope="candidate" eventId={id} aspect="1/1" />
+            <GalleryUpload label="Galerie (3 images qui défilent)" name="gallery" defaultValue={editing?.gallery ?? []} scope="candidate" eventId={id} max={3} hint="Ces images défilent sur la fiche du candidat." />
+          </div>
           <Input label="Vidéo (lien)" name="video_url" defaultValue={editing?.video_url ?? ""} />
           <div className="grid gap-3 sm:grid-cols-2">
             <Input label="Instagram" name="instagram" defaultValue={editing?.social?.instagram ?? ""} />

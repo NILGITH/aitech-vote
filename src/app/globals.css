@@ -84,6 +84,7 @@ a { color: inherit; }
 @keyframes av-scale-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 @keyframes av-slide-in-left { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
 @keyframes av-glow { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--av-accent) 0%, transparent); } 50% { box-shadow: 0 0 28px 4px color-mix(in srgb, var(--av-accent) 45%, transparent); } }
+@keyframes av-grow-full { from { width: 0; } to { width: 100%; } }
 @keyframes av-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 .av-kenburns { animation: av-kenburns calc(24s / var(--av-anim, 1)) ease-in-out infinite; transform-origin: center; }

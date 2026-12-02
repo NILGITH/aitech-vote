@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
+import { CrossFade } from "@/components/ui/Slider";
 import { useLiveStats, type LiveStat } from "@/components/live/useLiveStats";
 import { num } from "@/lib/format";
 
-type C = { id: string; display_name: string; code: string; photo_url: string | null; category_id: string; bio: string | null };
+type C = { id: string; display_name: string; code: string; photo_url: string | null; gallery?: string[]; category_id: string; bio: string | null };
 type Cat = { id: string; name: string };
 
 export function EventBoard({ slug, eventId, categories, candidates, initial, canVote, showResults }: {
@@ -91,9 +92,8 @@ export function EventBoard({ slug, eventId, categories, candidates, initial, can
           return (
             <li key={c.id} className="group av-lift av-sheen av-tilt-in flex flex-col overflow-hidden rounded-[18px] border border-line bg-white" style={{ "--av-delay": `${Math.min(i, 12) * 0.05}s` } as React.CSSProperties}>
               <Link href={`/e/${slug}/c/${c.code}`} className="relative block aspect-[4/3] overflow-hidden bg-[#EEF1F6]" aria-label={`Voir ${c.display_name}`}>
-                {c.photo_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.photo_url} alt="" loading="lazy" className="av-zoom-img h-full w-full object-cover" />
+                {c.gallery?.length || c.photo_url ? (
+                  <CrossFade images={c.gallery?.length ? c.gallery : [c.photo_url!]} offset={(i % 6) * 450} className="av-zoom-img" />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center"><Avatar name={c.display_name} size={96} radius={999} /></span>
                 )}
