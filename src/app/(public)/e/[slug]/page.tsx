@@ -1,10 +1,11 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getEventBundle, isVotingOpen } from "@/lib/queries";
+import { getEventBundle, getPartners, isVotingOpen } from "@/lib/queries";
 import { Countdown } from "@/components/ui/Countdown";
 import { EventBoard } from "@/components/vote/EventBoard";
 import { FaceStack } from "@/components/ui/FaceStack";
+import { PartnerMarquee } from "@/components/partners/PartnerMarquee";
 import { EVENT_TYPE_LABELS, dateFr, fcfa, num } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const open = isVotingOpen(e);
   const voteModes = e.modes.includes("paid") || e.modes.includes("free");
   const totalVotes = Object.values(stats).reduce((a, s) => a + Number(s.total_votes), 0);
+  const partners = await getPartners(e.id);
   const ranked = !e.show_live_results ? candidates : [...candidates].sort((a, b) => Number(stats[b.id]?.total_votes ?? 0) - Number(stats[a.id]?.total_votes ?? 0));
 
   return (
@@ -74,6 +76,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           </div>
         </div>
       </section>
+      <PartnerMarquee partners={partners} title="Partenaires de l'événement" />
       <div className="mx-auto max-w-[1240px] px-5 py-8">
         <EventBoard
           slug={slug}

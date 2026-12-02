@@ -11,6 +11,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin", label: "Vue d'ensemble", exact: true },
     { href: "/admin/tarifs", label: "Tarifs & commissions" },
     { href: "/admin/apparence", label: "Apparence du site" },
+    { href: "/admin/partenaires", label: "Partenaires" },
     { href: "/admin/cles-api", label: "Clés API" },
     { href: "/admin/candidats", label: "Candidats & consentements" },
     { href: "/admin/organisateurs", label: "Organisateurs" },

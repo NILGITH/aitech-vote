@@ -19,6 +19,7 @@ export default async function EventLayout({ children, params }: { children: Reac
     { slug: "candidats", label: "Candidats" },
     ...(e.modes.includes("jury") ? [{ slug: "jury", label: "Jury" }] : []),
     ...(election ? [{ slug: "electeurs", label: "Électeurs" }] : []),
+    { slug: "partenaires", label: "Partenaires" },
     { slug: "resultats", label: "Résultats" },
     ...(!election ? [{ slug: "paiements", label: "Paiements" }] : []),
   ];

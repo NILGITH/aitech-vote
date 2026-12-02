@@ -115,9 +115,9 @@ export async function saveAppearance(_: ActionState, f: FormData): Promise<Actio
     }))
     .filter((x) => x.image && x.title);
   const order = s(f, "sections_order").split(",").filter(Boolean);
-  const labels: Record<string, string> = { slides: "Diaporama", hero: "Bandeau principal", feed: "Fil des votes en direct", events: "Événements en cours", modes: "Cinq façons de voter", steps: "Voter en 3 étapes", pricing: "Tarifs" };
+  const labels: Record<string, string> = { slides: "Diaporama", partners: "Partenaires", hero: "Bandeau principal", feed: "Fil des votes en direct", events: "Événements en cours", modes: "Cinq façons de voter", steps: "Voter en 3 étapes", pricing: "Tarifs" };
   const home_sections = order.filter((k) => labels[k]).map((key) => ({ key, label: labels[key], visible: f.get(`sec_${key}`) === "on" }));
-  const content = { heroTitle: s(f, "heroTitle"), heroHighlight: s(f, "heroHighlight"), heroText: s(f, "heroText") };
+  const content = { heroTitle: s(f, "heroTitle"), heroHighlight: s(f, "heroHighlight"), heroText: s(f, "heroText"), heroImage: safeImageUrl(s(f, "heroImage")) };
   const { error } = await createAdminClient().from("site_settings").update({ theme, home_sections, content, slides, updated_by: me.id, updated_at: new Date().toISOString() }).eq("id", 1);
   if (error) return { error: error.message };
   await audit(me.id, "settings.appearance", "site_settings", "1", { theme });

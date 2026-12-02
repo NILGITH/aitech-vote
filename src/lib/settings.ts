@@ -6,8 +6,9 @@ import type { Plan, SiteSettings } from "@/lib/types";
 export const DEFAULT_SETTINGS: SiteSettings = {
   theme: { primary: "#1F6FE5", accent: "#F2A516", ink: "#0B1B33", headingFont: "Sora", radius: 16, animation: "soft" },
   home_sections: [
-    { key: "slides", label: "Diaporama", visible: true },
     { key: "hero", label: "Bandeau principal", visible: true },
+    { key: "partners", label: "Partenaires", visible: true },
+    { key: "slides", label: "Diaporama", visible: true },
     { key: "feed", label: "Fil des votes en direct", visible: true },
     { key: "events", label: "Événements en cours", visible: true },
     { key: "modes", label: "Cinq façons de voter", visible: true },

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getPlans, getSettings } from "@/lib/settings";
-import { getPlatformCounters, getPublicEvents } from "@/lib/queries";
+import { getPartners, getPlatformCounters, getPublicEvents } from "@/lib/queries";
+import { PartnerMarquee } from "@/components/partners/PartnerMarquee";
 import { CountUp } from "@/components/ui/CountUp";
 import { Slider } from "@/components/ui/Slider";
 import { eventSlides } from "@/lib/slides";
@@ -30,6 +31,7 @@ const Check = () => (
 export default async function Home() {
   const [settings, plans, events, counters] = await Promise.all([getSettings(), getPlans(), getPublicEvents(12), getPlatformCounters()]);
   const faces = events.flatMap((e) => e.faces).filter((f) => f.src).slice(0, 8);
+  const partners = await getPartners();
   const sections = settings.home_sections.filter((s) => s.visible);
   const modes = MODES.filter((m) => settings.modules[m.key] !== false);
 
@@ -46,27 +48,25 @@ export default async function Home() {
     if (cats?.[0]) feat = { cat: cats[0] as Category, cands: (cands ?? []) as Candidate[], stats: (stats ?? []).map((s) => ({ ...s, total_votes: Number(s.total_votes) })) };
   }
 
+  // Image du bandeau : choisie dans le backoffice, sinon la photo « sur scène » du candidat en tête, sinon la couverture
+  const leader = feat ? [...feat.cands].sort((a, b) => Number(feat!.stats.find((x) => x.candidate_id === b.id)?.total_votes ?? 0) - Number(feat!.stats.find((x) => x.candidate_id === a.id)?.total_votes ?? 0))[0] : null;
+  const heroImage = (settings.content.heroImage as string | undefined) || leader?.gallery?.[1] || featured?.cover_url || null;
   // Diaporama : diapositives du backoffice, sinon les événements à la une
   const slides = settings.slides.length ? settings.slides : eventSlides(events);
   const blocks: Record<string, React.ReactNode> = {
     slides: slides.length ? <Slider key="slides" slides={slides} label="À la une" /> : null,
     hero: (
-      <section key="hero" className="relative overflow-hidden bg-ink text-white">
-        {featured?.cover_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={featured.cover_url} alt="" aria-hidden="true" className="av-kenburns absolute inset-0 h-full w-full object-cover opacity-25" />
-        )}
-        <span aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(110deg, var(--av-ink) 35%, color-mix(in srgb, var(--av-ink) 70%, transparent))" }} />
-        <div aria-hidden="true" className="av-float absolute -right-32 -top-44 h-[520px] w-[520px] rounded-full" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--av-primary) 45%, transparent), transparent 70%)" }} />
-        <div aria-hidden="true" className="av-float absolute -bottom-40 -left-20 h-[360px] w-[360px] rounded-full" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--av-accent) 22%, transparent), transparent 70%)", animationDuration: "11s" }} />
-        <div className="relative mx-auto flex max-w-[1240px] flex-wrap items-center gap-12 px-5 py-[clamp(40px,7vw,72px)]">
-          <div className="av-fade-up flex min-w-0 flex-[1_1_480px] flex-col gap-5">
-            <span className="self-start rounded-full bg-[#1E2E4F] px-3.5 py-2 text-sm font-semibold text-[#BFD4F7]">Concours · Awards · Jury · Élections · Direct</span>
-            <h1 className="m-0 text-[clamp(32px,5.4vw,54px)] font-extrabold leading-[1.08] tracking-tight">
-              {settings.content.heroTitle} <span className="av-shine-text">{settings.content.heroHighlight}</span>
+      <section key="hero" className="av-aurora overflow-hidden">
+        <div aria-hidden="true" className="av-float absolute -left-40 -top-40 -z-10 h-[520px] w-[520px] rounded-full opacity-60 blur-3xl" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--av-primary) 55%, transparent), transparent 70%)" }} />
+        <div aria-hidden="true" className="av-float absolute -right-32 top-10 -z-10 h-[460px] w-[460px] rounded-full opacity-50 blur-3xl" style={{ background: "radial-gradient(circle, rgba(124,58,237,.6), transparent 70%)", animationDuration: "12s" }} />
+        <div className="relative mx-auto flex max-w-[1240px] flex-wrap items-center gap-12 px-5 py-[clamp(48px,8vw,96px)]">
+          <div className="av-fade-up flex min-w-0 flex-[1_1_480px] flex-col gap-6">
+            <span className="self-start rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-[#DCE3F0] backdrop-blur">✦ Concours, awards et élections en ligne</span>
+            <h1 className="m-0 text-[clamp(36px,6vw,68px)] font-extrabold leading-[1.04] tracking-tight">
+              {settings.content.heroTitle} <span className="av-aurora-text">{settings.content.heroHighlight}</span>
             </h1>
             <p className="m-0 max-w-[560px] text-[clamp(16px,2vw,19px)] leading-relaxed text-[#C9D3E6]">{settings.content.heroText}</p>
-            <form action="/recherche" className="flex max-w-[560px] flex-wrap gap-2 rounded-2xl bg-white p-2">
+            <form action="/recherche" className="flex max-w-[560px] flex-wrap gap-2 rounded-2xl border border-white/10 bg-white p-2 shadow-[0_20px_50px_rgba(0,0,0,.35)]">
               <label htmlFor="q" className="sr-only">Rechercher un candidat</label>
               <input id="q" name="q" placeholder="Nom du candidat ou code (ex. MUS-014)" className="min-w-0 flex-[1_1_200px] border-0 px-3.5 py-3 text-base text-ink outline-none" />
               <button className="av-btn flex-[1_0_auto] rounded-[10px] bg-accent px-6 py-3.5 text-base font-bold text-ink">Voter</button>
@@ -77,24 +77,37 @@ export default async function Home() {
               <span className="flex items-center gap-2"><Check />Anti-fraude en temps réel</span>
             </div>
           </div>
-          <div className="relative min-w-0 flex-[1_1_380px]">
-          {faces.slice(0, 5).map((f, i) => {
-            const pos = [["-34px", "8%"], ["-26px", "62%"], ["calc(100% - 30px)", "-26px"], ["calc(100% - 22px)", "45%"], ["38%", "calc(100% - 22px)"]][i];
+          <div className="relative min-w-0 flex-[1_1_420px] lg:min-h-[500px]">
+          {heroImage && (
+            <div className="av-tilt-in relative hidden overflow-hidden rounded-[28px] border border-white/10 shadow-[0_40px_80px_rgba(0,0,0,.5)] sm:ml-[22%] sm:block sm:h-[440px] lg:h-[500px]" style={{ "--av-delay": ".1s" } as React.CSSProperties}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={heroImage} alt="" className="av-kenburns h-full w-full object-cover" />
+              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-[rgba(6,10,23,.55)] to-transparent" />
+            </div>
+          )}
+          {heroImage && featured && featured.price_per_vote_xof > 0 && (
+            <div className="av-scale-in absolute right-[-8px] top-8 z-20 hidden rounded-2xl border border-white/15 bg-[rgba(13,20,38,.85)] px-4 py-3 text-center backdrop-blur sm:block" style={{ "--av-delay": ".6s" } as React.CSSProperties}>
+              <div className="font-mono text-2xl font-bold">{featured.price_per_vote_xof} F</div>
+              <div className="text-[11px] font-semibold tracking-[0.15em] text-[#8A97B4]">PAR VOTE</div>
+            </div>
+          )}
+          {faces.slice(0, 3).map((f, i) => {
+            const pos = [["calc(100% - 40px)", "62%"], ["30%", "-22px"], ["calc(100% - 70px)", "calc(100% - 30px)"]][i];
             return (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={f.src!} alt="" aria-hidden="true" className="av-bob absolute z-10 hidden h-14 w-14 rounded-full border-[3px] border-white object-cover shadow-xl lg:block" style={{ left: pos[0], top: pos[1], "--av-delay": `${i * 0.7}s`, "--av-rot": `${i % 2 ? 6 : -6}deg` } as React.CSSProperties} />
+              <img key={i} src={f.src!} alt="" aria-hidden="true" className="av-bob absolute z-20 hidden h-14 w-14 rounded-full border-[3px] border-white/80 object-cover shadow-xl lg:block" style={{ left: pos[0], top: pos[1], "--av-delay": `${i * 0.7}s`, "--av-rot": `${i % 2 ? 6 : -6}deg` } as React.CSSProperties} />
             );
           })}
-          <div className="av-fade-up flex flex-col gap-4 rounded-[20px] bg-white p-[22px] text-ink shadow-[0_30px_60px_rgba(0,0,0,.35)]" style={{ "--av-delay": ".2s" } as React.CSSProperties}>
+          <div className={`av-fade-up av-glass z-10 flex flex-col gap-4 rounded-[22px] p-[22px] shadow-[0_30px_70px_rgba(0,0,0,.55)] ${heroImage ? "sm:absolute sm:bottom-0 sm:left-0 sm:w-[min(100%,380px)]" : ""}`} style={{ "--av-delay": ".3s" } as React.CSSProperties}>
             {featured && feat ? (
               <>
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-bold uppercase tracking-wide text-muted">{featured.title}</div>
+                    <div className="truncate text-xs font-bold uppercase tracking-[0.18em] text-muted">Classement · {featured.title}</div>
                     <div className="font-heading text-xl font-bold">{feat.cat.name}</div>
                   </div>
-                  <span className="flex flex-none items-center gap-1.5 rounded-full bg-[#FDECEC] px-2.5 py-1.5 text-xs font-bold text-danger">
-                    <span className="av-pulse-dot h-2 w-2 rounded-full bg-[#D92D20]" />EN DIRECT
+                  <span className="flex flex-none items-center gap-1.5 rounded-full bg-[rgba(16,185,129,.15)] px-2.5 py-1.5 text-xs font-bold text-[#34D399]">
+                    <span className="av-pulse-dot h-2 w-2 rounded-full bg-[#34D399]" />En direct
                   </span>
                 </div>
                 <LiveRanking eventId={featured.id} categoryId={feat.cat.id} candidates={feat.cands} initial={feat.stats} limit={4} showVotes={false} />
@@ -132,6 +145,7 @@ export default async function Home() {
       </section>
     ),
     feed: null,
+    partners: <PartnerMarquee key="partners" partners={partners} />,
     events: (
       <section key="events" className="mx-auto max-w-[1240px] px-5 pb-6 pt-[clamp(48px,7vw,72px)]">
         <Reveal className="mb-7 flex flex-wrap items-end justify-between gap-4">
@@ -255,6 +269,13 @@ export default async function Home() {
   };
 
   // Le diaporama s'affiche en tête, sauf si l'administrateur l'a placé ou masqué dans l'ordre des sections
-  const ordered = settings.home_sections.some((s) => s.key === "slides") ? sections : [{ key: "slides", label: "Diaporama", visible: true }, ...sections];
+  // Sections ajoutées après coup (diaporama, partenaires) : placées sous le bandeau principal si l'admin ne les a pas encore rangées
+  let ordered = sections;
+  for (const extra of [{ key: "slides", label: "Diaporama", visible: true }, { key: "partners", label: "Partenaires", visible: true }]) {
+    if (!settings.home_sections.some((s) => s.key === extra.key)) {
+      const at = ordered.findIndex((s) => s.key === "hero");
+      ordered = [...ordered.slice(0, at + 1), extra, ...ordered.slice(at + 1)];
+    }
+  }
   return <>{ordered.map((s) => blocks[s.key] ?? null)}</>;
 }

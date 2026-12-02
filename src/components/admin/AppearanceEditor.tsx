@@ -24,7 +24,13 @@ export function AppearanceEditor({ settings, action }: { settings: SiteSettings;
   const [anim, setAnim] = useState(t.animation);
   const [title, setTitle] = useState(settings.content.heroTitle ?? "");
   const [hl, setHl] = useState(settings.content.heroHighlight ?? "");
-  const [sections, setSections] = useState(settings.home_sections.some((x) => x.key === "slides") ? settings.home_sections : [{ key: "slides", label: "Diaporama", visible: true }, ...settings.home_sections]);
+  const [sections, setSections] = useState(() => {
+    let list = settings.home_sections;
+    for (const extra of [{ key: "slides", label: "Diaporama", visible: true }, { key: "partners", label: "Partenaires", visible: true }]) {
+      if (!list.some((x) => x.key === extra.key)) { const at = list.findIndex((x) => x.key === "hero"); list = [...list.slice(0, at + 1), extra, ...list.slice(at + 1)]; }
+    }
+    return list;
+  });
   const [slides, setSlides] = useState<EditSlide[]>(settings.slides.map((x) => ({ ...x, id: newId() })));
   const moveSlide = (i: number, d: number) => setSlides((a) => { const b = [...a]; const j = i + d; if (j < 0 || j >= b.length) return b; [b[i], b[j]] = [b[j], b[i]]; return b; });
   const [dev, setDev] = useState(0);
@@ -52,6 +58,7 @@ export function AppearanceEditor({ settings, action }: { settings: SiteSettings;
           <label className="text-sm font-semibold">Titre principal<input name="heroTitle" value={title} onChange={(e) => setTitle(e.target.value)} className="av-input mt-1.5 h-11 font-normal" /></label>
           <label className="text-sm font-semibold">Phrase mise en valeur<input name="heroHighlight" value={hl} onChange={(e) => setHl(e.target.value)} className="av-input mt-1.5 h-11 font-normal" /></label>
           <label className="text-sm font-semibold">Texte d&apos;introduction<textarea name="heroText" rows={3} defaultValue={settings.content.heroText ?? ""} className="av-input mt-1.5 font-normal" /></label>
+          <ImageUpload label="Image du bandeau principal" name="heroImage" defaultValue={(settings.content.heroImage as string | undefined) ?? ""} scope="site" aspect="4/5" hint="Format portrait conseillé. Sans image, la photo du candidat en tête s'affiche." />
         </section>
         <section className="av-card flex flex-col gap-3 p-5">
           <h2 className="m-0 text-base font-bold">Logo</h2>

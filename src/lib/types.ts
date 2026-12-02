@@ -85,3 +85,14 @@ export type Plan = {
   is_visible: boolean;
   display_order: number;
 };
+
+export type Partner = {
+  id: string;
+  event_id: string | null;
+  name: string;
+  logo_url: string | null;
+  website_url: string | null;
+  position: number;
+  is_active: boolean;
+  created_at: string;
+};
