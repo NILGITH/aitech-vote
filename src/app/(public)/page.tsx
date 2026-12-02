@@ -30,13 +30,13 @@ const Check = () => (
 
 export default async function Home() {
   const [settings, plans, events, counters] = await Promise.all([getSettings(), getPlans(), getPublicEvents(12), getPlatformCounters()]);
-  const faces = events.flatMap((e) => e.faces).filter((f) => f.src).slice(0, 8);
   const partners = await getPartners();
   const sections = settings.home_sections.filter((s) => s.visible);
   const modes = MODES.filter((m) => settings.modules[m.key] !== false);
 
   // Événement mis en avant : le premier événement ouvert au vote public
-  const featured = events.find((e) => e.status === "published" && (e.modes.includes("paid") || e.modes.includes("free")));
+  const votable = (e: (typeof events)[number]) => e.status === "published" && (e.modes.includes("paid") || e.modes.includes("free"));
+  const featured = events.find((e) => votable(e) && (!e.vote_closes_at || new Date(e.vote_closes_at) > new Date())) ?? events.find(votable);
   let feat: { cat: Category; cands: Candidate[]; stats: { candidate_id: string; category_id: string; total_votes: number }[] } | null = null;
   if (featured) {
     const db = await createClient();
@@ -50,7 +50,7 @@ export default async function Home() {
 
   // Image du bandeau : choisie dans le backoffice, sinon la photo « sur scène » du candidat en tête, sinon la couverture
   const leader = feat ? [...feat.cands].sort((a, b) => Number(feat!.stats.find((x) => x.candidate_id === b.id)?.total_votes ?? 0) - Number(feat!.stats.find((x) => x.candidate_id === a.id)?.total_votes ?? 0))[0] : null;
-  const heroImage = (settings.content.heroImage as string | undefined) || leader?.gallery?.[1] || featured?.cover_url || null;
+  const heroImage = (settings.content.heroImage as string | undefined) || featured?.cover_url || leader?.gallery?.[1] || null;
   // Diaporama : diapositives du backoffice, sinon les événements à la une
   const slides = settings.slides.length ? settings.slides : eventSlides(events);
   const blocks: Record<string, React.ReactNode> = {
@@ -71,7 +71,7 @@ export default async function Home() {
               <input id="q" name="q" placeholder="Nom du candidat ou code (ex. MUS-014)" className="min-w-0 flex-[1_1_200px] border-0 px-3.5 py-3 text-base text-ink outline-none" />
               <button className="av-btn flex-[1_0_auto] rounded-[10px] bg-accent px-6 py-3.5 text-base font-bold text-ink">Voter</button>
             </form>
-            <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-[#C9D3E6]">
+            <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-[#AEB7CC]">
               <span className="flex items-center gap-2"><Check />Paiement vérifié par Kkiapay</span>
               <span className="flex items-center gap-2"><Check />Reçu et code de vérification</span>
               <span className="flex items-center gap-2"><Check />Anti-fraude en temps réel</span>
@@ -79,26 +79,19 @@ export default async function Home() {
           </div>
           <div className="relative min-w-0 flex-[1_1_420px] lg:min-h-[500px]">
           {heroImage && (
-            <div className="av-tilt-in relative hidden overflow-hidden rounded-[28px] border border-white/10 shadow-[0_40px_80px_rgba(0,0,0,.5)] sm:ml-[22%] sm:block sm:h-[440px] lg:h-[500px]" style={{ "--av-delay": ".1s" } as React.CSSProperties}>
+            <div className="av-tilt-in av-glow-border relative hidden overflow-hidden rounded-[28px] shadow-[0_50px_100px_-20px_rgba(0,0,0,.7)] sm:ml-[20%] sm:block sm:h-[440px] lg:h-[500px]" style={{ "--av-delay": ".1s" } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={heroImage} alt="" className="av-kenburns h-full w-full object-cover" />
-              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-[rgba(6,10,23,.55)] to-transparent" />
+              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-[rgba(5,8,22,.7)] via-transparent to-transparent" />
             </div>
           )}
           {heroImage && featured && featured.price_per_vote_xof > 0 && (
-            <div className="av-scale-in absolute right-[-8px] top-8 z-20 hidden rounded-2xl border border-white/15 bg-[rgba(13,20,38,.85)] px-4 py-3 text-center backdrop-blur sm:block" style={{ "--av-delay": ".6s" } as React.CSSProperties}>
+            <div className="av-scale-in av-glass absolute right-[-10px] top-8 z-20 hidden rounded-2xl px-4 py-3 text-center shadow-2xl sm:block" style={{ "--av-delay": ".6s" } as React.CSSProperties}>
               <div className="font-mono text-2xl font-bold">{featured.price_per_vote_xof} F</div>
               <div className="text-[11px] font-semibold tracking-[0.15em] text-[#8A97B4]">PAR VOTE</div>
             </div>
           )}
-          {faces.slice(0, 3).map((f, i) => {
-            const pos = [["calc(100% - 40px)", "62%"], ["30%", "-22px"], ["calc(100% - 70px)", "calc(100% - 30px)"]][i];
-            return (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={f.src!} alt="" aria-hidden="true" className="av-bob absolute z-20 hidden h-14 w-14 rounded-full border-[3px] border-white/80 object-cover shadow-xl lg:block" style={{ left: pos[0], top: pos[1], "--av-delay": `${i * 0.7}s`, "--av-rot": `${i % 2 ? 6 : -6}deg` } as React.CSSProperties} />
-            );
-          })}
-          <div className={`av-fade-up av-glass z-10 flex flex-col gap-4 rounded-[22px] p-[22px] shadow-[0_30px_70px_rgba(0,0,0,.55)] ${heroImage ? "sm:absolute sm:bottom-0 sm:left-0 sm:w-[min(100%,380px)]" : ""}`} style={{ "--av-delay": ".3s" } as React.CSSProperties}>
+          <div className={`av-fade-up av-glass av-glow-border z-10 flex flex-col gap-4 rounded-[22px] p-[22px] shadow-[0_40px_80px_-10px_rgba(0,0,0,.75)] ${heroImage ? "sm:absolute sm:-bottom-6 sm:left-0 sm:w-[min(100%,370px)]" : ""}`} style={{ "--av-delay": ".3s" } as React.CSSProperties}>
             {featured && feat ? (
               <>
                 <div className="flex items-center justify-between gap-3">
@@ -126,18 +119,20 @@ export default async function Home() {
           </div>
           </div>
         </div>
-        <div className="relative mx-auto grid max-w-[1240px] grid-cols-2 gap-4 px-5 pb-10 md:grid-cols-4">
-          {[
-            [counters.votes, "votes exprimés"],
-            [counters.events, "événements publiés"],
-            [counters.candidates, "candidats en lice"],
-            [5, "moyens de paiement"],
-          ].map(([v, l], i) => (
-            <Reveal key={l as string} delay={i * 0.1} className="av-scale rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-              <div className="font-heading text-[clamp(24px,3.4vw,34px)] font-extrabold text-accent"><CountUp value={v as number} /></div>
-              <div className="text-sm text-[#C9D3E6]">{l}</div>
-            </Reveal>
-          ))}
+        <div className="relative mx-auto max-w-[1240px] px-5 pb-14">
+          <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur md:grid-cols-4">
+            {[
+              [counters.votes, "votes exprimés"],
+              [counters.events, "événements publiés"],
+              [counters.candidates, "candidats en lice"],
+              [5, "moyens de paiement"],
+            ].map(([v, l], i) => (
+              <Reveal key={l as string} delay={i * 0.08} className={`px-6 py-5 ${i % 2 ? "border-l border-white/10" : ""} ${i > 1 ? "border-t border-white/10 md:border-t-0" : ""} ${i === 2 ? "md:border-l" : ""}`}>
+                <div className="font-heading text-[clamp(26px,3.2vw,36px)] font-extrabold tracking-tight text-white"><CountUp value={v as number} /></div>
+                <div className="mt-0.5 text-sm text-[#8B95B0]">{l}</div>
+              </Reveal>
+            ))}
+          </div>
         </div>
         {sections.some((s) => s.key === "feed") && featured && feat && (
           <VoteTicker eventId={featured.id} candidates={feat.cands} initial={feat.stats} fallback={[`Votes ouverts : ${featured.title}`, "Payez avec Wave, Orange Money, MTN, Moov ou carte", "Chaque vote reçoit un code de vérification"]} />
