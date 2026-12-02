@@ -62,7 +62,7 @@ export default async function Home() {
         <div className="relative mx-auto flex max-w-[1240px] flex-wrap items-center gap-12 px-5 py-[clamp(48px,8vw,96px)]">
           <div className="av-fade-up flex min-w-0 flex-[1_1_480px] flex-col gap-6">
             <span className="self-start rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-[#DCE3F0] backdrop-blur">✦ Concours, awards et élections en ligne</span>
-            <h1 className="m-0 text-[clamp(36px,6vw,68px)] font-extrabold leading-[1.04] tracking-tight">
+            <h1 className="m-0 text-[clamp(34px,4.8vw,62px)] font-extrabold leading-[1.05] tracking-[-0.02em]">
               {settings.content.heroTitle} <span className="av-aurora-text">{settings.content.heroHighlight}</span>
             </h1>
             <p className="m-0 max-w-[560px] text-[clamp(16px,2vw,19px)] leading-relaxed text-[#C9D3E6]">{settings.content.heroText}</p>
@@ -77,9 +77,9 @@ export default async function Home() {
               <span className="flex items-center gap-2"><Check />Anti-fraude en temps réel</span>
             </div>
           </div>
-          <div className="relative min-w-0 flex-[1_1_420px] lg:min-h-[500px]">
+          <div className={`relative min-w-0 flex-[1_1_420px] ${heroImage ? "sm:h-[500px] lg:h-[540px]" : ""}`}>
           {heroImage && (
-            <div className="av-tilt-in av-glow-border relative hidden overflow-hidden rounded-[28px] shadow-[0_50px_100px_-20px_rgba(0,0,0,.7)] sm:ml-[20%] sm:block sm:h-[440px] lg:h-[500px]" style={{ "--av-delay": ".1s" } as React.CSSProperties}>
+            <div className="av-tilt-in av-glow-border absolute right-0 top-0 hidden h-[78%] w-[80%] overflow-hidden rounded-[28px] shadow-[0_50px_100px_-20px_rgba(0,0,0,.7)] sm:block" style={{ "--av-delay": ".1s" } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={heroImage} alt="" className="av-kenburns h-full w-full object-cover" />
               <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-[rgba(5,8,22,.7)] via-transparent to-transparent" />
@@ -91,7 +91,7 @@ export default async function Home() {
               <div className="text-[11px] font-semibold tracking-[0.15em] text-[#8A97B4]">PAR VOTE</div>
             </div>
           )}
-          <div className={`av-fade-up av-glass av-glow-border z-10 flex flex-col gap-4 rounded-[22px] p-[22px] shadow-[0_40px_80px_-10px_rgba(0,0,0,.75)] ${heroImage ? "sm:absolute sm:-bottom-6 sm:left-0 sm:w-[min(100%,370px)]" : ""}`} style={{ "--av-delay": ".3s" } as React.CSSProperties}>
+          <div className={`av-fade-up av-glass av-glow-border z-10 flex flex-col gap-4 rounded-[22px] p-[22px] shadow-[0_40px_80px_-10px_rgba(0,0,0,.75)] ${heroImage ? "sm:absolute sm:bottom-0 sm:left-0 sm:w-[min(100%,370px)]" : ""}`} style={{ "--av-delay": ".3s" } as React.CSSProperties}>
             {featured && feat ? (
               <>
                 <div className="flex items-center justify-between gap-3">
