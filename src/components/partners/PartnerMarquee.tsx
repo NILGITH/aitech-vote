@@ -41,3 +41,45 @@ export function PartnerMarquee({ partners, title = "Ils soutiennent nos événem
     </section>
   );
 }
+
+type PK = P & { kind?: "partner" | "sponsor" };
+
+/** Bande fine défilante (sous le bandeau principal) : partenaires et sponsors, chacun lié à son site. */
+export function PartnerStrip({ partners }: { partners: PK[] }) {
+  if (!partners.length) return null;
+  const base = partners.length < 8 ? Array.from({ length: Math.ceil(8 / partners.length) }, () => partners).flat() : partners;
+  const loop = [...base, ...base];
+  return (
+    <section aria-label="Partenaires et sponsors" className="relative flex items-center overflow-hidden border-y border-white/10 bg-[rgba(6,10,23,.75)] backdrop-blur">
+      <span className="relative z-20 hidden flex-none items-center gap-2 self-stretch border-r border-white/10 bg-[#060A17] px-5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8B95B0] sm:flex">
+        <span className="h-1.5 w-1.5 rounded-full bg-accent" />Partenaires &amp; sponsors
+      </span>
+      <div className="relative min-w-0 flex-1 overflow-hidden">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[#060A17] to-transparent" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-[#060A17] to-transparent" />
+        <ul className="av-marquee m-0 flex w-max list-none items-center gap-3 p-0 py-2.5" style={{ animationDuration: `${Math.max(30, base.length * 4)}s` }}>
+          {loop.map((p, i) => {
+            const hidden = i >= partners.length;
+            const inner = (
+              <span className="group flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] py-1 pl-1 pr-4 transition-colors hover:border-white/30 hover:bg-white/10">
+                <span className="flex h-8 w-14 items-center justify-center overflow-hidden rounded-full bg-white px-1.5">
+                  {p.logo_url ? <img src={p.logo_url} alt="" className="max-h-6 max-w-full object-contain" loading="lazy" /> : <span className="text-[10px] font-bold text-[#0B1B33]">{p.name.slice(0, 3).toUpperCase()}</span>}
+                </span>
+                <span className="whitespace-nowrap text-sm font-medium text-[#DCE3F0] group-hover:text-white">{p.name}</span>
+                {p.kind === "sponsor" && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">Sponsor</span>}
+                {p.website_url && <span aria-hidden="true" className="text-xs text-[#8B95B0] group-hover:text-white">↗</span>}
+              </span>
+            );
+            return (
+              <li key={`${p.id}-${i}`} aria-hidden={hidden || undefined}>
+                {p.website_url ? (
+                  <a href={p.website_url} target="_blank" rel="noopener noreferrer sponsored" tabIndex={hidden ? -1 : undefined} aria-label={`${p.name}${p.kind === "sponsor" ? " (sponsor)" : ""} : site, nouvel onglet`} style={{ color: "inherit" }}>{inner}</a>
+                ) : inner}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}

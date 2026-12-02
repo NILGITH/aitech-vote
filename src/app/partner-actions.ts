@@ -38,6 +38,7 @@ export async function savePartner(fixedEventId: string | null, id: string | null
   if (raw && !site) return { error: "Le lien du site n'est pas valide (ex. https://www.partenaire.ci)." };
   const row = {
     event_id: eventId,
+    kind: s(f, "kind") === "sponsor" ? "sponsor" : "partner",
     name,
     logo_url: safeImageUrl(s(f, "logo_url")),
     website_url: site,

@@ -1,7 +1,7 @@
 -- Partenaires de démonstration (marques fictives, liens vers example.com). Rejouable.
 delete from public.partners where logo_url like '/demo/partners/%';
-insert into public.partners (event_id, name, logo_url, website_url, position)
-select e.id, p.name, '/demo/partners/' || p.slug || '.svg', 'https://example.com/' || p.slug, p.pos
+insert into public.partners (event_id, kind, name, logo_url, website_url, position)
+select e.id, case when p.slug in ('lagune-telecom', 'banque-atlantis', 'ivoire-energie') then 'sponsor' else 'partner' end, p.name, '/demo/partners/' || p.slug || '.svg', 'https://example.com/' || p.slug, p.pos
 from (values
   (null, 'lagune-telecom', 'Lagune Telecom', 0), (null, 'ivoire-energie', 'Ivoire Énergie+', 1),
   (null, 'banque-atlantis', 'Banque Atlantis', 2), (null, 'radio-baobab', 'Radio Baobab FM', 3), (null, 'assur-lagune', 'Assur''Lagune', 4),

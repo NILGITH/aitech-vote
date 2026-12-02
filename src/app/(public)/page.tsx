@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getPlans, getSettings } from "@/lib/settings";
 import { getPartners, getPlatformCounters, getPublicEvents } from "@/lib/queries";
-import { PartnerMarquee } from "@/components/partners/PartnerMarquee";
+import { PartnerStrip } from "@/components/partners/PartnerMarquee";
 import { CountUp } from "@/components/ui/CountUp";
 import { Slider } from "@/components/ui/Slider";
 import { EventStack, type StackItem } from "@/components/ui/EventStack";
@@ -143,13 +143,15 @@ export default async function Home() {
             ))}
           </div>
         </div>
-        {sections.some((s) => s.key === "feed") && featured && feat && (
+        {partners.length > 0 ? (
+          <PartnerStrip partners={partners} />
+        ) : sections.some((s) => s.key === "feed") && featured && feat && (
           <VoteTicker eventId={featured.id} candidates={feat.cands} initial={feat.stats} fallback={[`Votes ouverts : ${featured.title}`, "Payez avec Wave, Orange Money, MTN, Moov ou carte", "Chaque vote reçoit un code de vérification"]} />
         )}
       </section>
     ),
     feed: null,
-    partners: <PartnerMarquee key="partners" partners={partners} />,
+    partners: null, // affichés dans la bande sous le bandeau principal
     events: (
       <section key="events" className="mx-auto max-w-[1240px] px-5 pb-6 pt-[clamp(48px,7vw,72px)]">
         <Reveal className="mb-7 flex flex-wrap items-end justify-between gap-4">

@@ -89,6 +89,7 @@ export type Plan = {
 export type Partner = {
   id: string;
   event_id: string | null;
+  kind: "partner" | "sponsor";
   name: string;
   logo_url: string | null;
   website_url: string | null;

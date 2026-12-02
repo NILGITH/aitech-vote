@@ -19,7 +19,7 @@ export function PartnersManager({ partners, events, fixedEventId, editId }: { pa
     <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
       <section className="av-card overflow-hidden">
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <h2 className="m-0 text-[17px] font-bold">Partenaires ({partners.length})</h2>
+          <h2 className="m-0 text-[17px] font-bold">Partenaires et sponsors ({partners.length})</h2>
           <span className="text-xs text-muted">Affichés dans l&apos;ordre croissant de position</span>
         </div>
         {partners.length ? (
@@ -32,6 +32,7 @@ export function PartnersManager({ partners, events, fixedEventId, editId }: { pa
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 font-semibold">
                     {p.name}
+                    <span className={`rounded-md px-1.5 py-0.5 text-xs font-bold ${p.kind === "sponsor" ? "bg-[#FEF3C7] text-[#92400E]" : "bg-[#E8F0FD] text-primary"}`}>{p.kind === "sponsor" ? "Sponsor" : "Partenaire"}</span>
                     {!p.is_active && <span className="rounded-md bg-[#EEF1F6] px-1.5 py-0.5 text-xs font-bold text-muted">Masqué</span>}
                   </div>
                   <div className="truncate text-xs text-muted">
@@ -51,11 +52,18 @@ export function PartnersManager({ partners, events, fixedEventId, editId }: { pa
 
       <section className="av-card self-start p-5">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="m-0 text-[17px] font-bold">{editing ? "Modifier le partenaire" : "Ajouter un partenaire"}</h2>
+          <h2 className="m-0 text-[17px] font-bold">{editing ? "Modifier" : "Ajouter un partenaire ou un sponsor"}</h2>
           {editing && <a href="?" className="text-sm font-semibold text-primary">Annuler</a>}
         </div>
         <ActionForm key={editing?.id ?? "new"} action={savePartner.bind(null, fixedEventId ?? null, editing?.id ?? null)} submit={editing ? "Enregistrer" : "Ajouter"}>
-          <Input label="Nom du partenaire" name="name" required maxLength={80} defaultValue={editing?.name} />
+          <Input label="Nom" name="name" required maxLength={80} defaultValue={editing?.name} />
+          <div>
+            <label htmlFor="kind" className="av-label">Type</label>
+            <select id="kind" name="kind" defaultValue={editing?.kind ?? "partner"} className="av-input h-11">
+              <option value="partner">Partenaire</option>
+              <option value="sponsor">Sponsor</option>
+            </select>
+          </div>
           <ImageUpload label="Logo" name="logo_url" defaultValue={editing?.logo_url} scope={scope} eventId={fixedEventId} aspect="3/1" hint="PNG transparent conseillé." />
           <Input label="Site web" name="website_url" placeholder="https://www.partenaire.ci" defaultValue={editing?.website_url ?? ""} />
           {events && (

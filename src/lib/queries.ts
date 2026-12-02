@@ -76,10 +76,10 @@ export function isVotingOpen(e: EventRow) {
 /** Partenaires visibles : ceux d'un événement, ou pour l'accueil les partenaires globaux et ceux des événements publics. */
 export async function getPartners(eventId?: string) {
   const db = await createClient();
-  let q = db.from("partners").select("id, event_id, name, logo_url, website_url, position").eq("is_active", true).order("position");
+  let q = db.from("partners").select("id, event_id, kind, name, logo_url, website_url, position").eq("is_active", true).order("position");
   if (eventId) q = q.eq("event_id", eventId);
   const { data } = await q;
-  const rows = (data ?? []) as { id: string; event_id: string | null; name: string; logo_url: string | null; website_url: string | null; position: number }[];
+  const rows = (data ?? []) as { id: string; event_id: string | null; kind: "partner" | "sponsor"; name: string; logo_url: string | null; website_url: string | null; position: number }[];
   if (eventId) return rows;
   // Accueil : globaux d'abord, un même partenaire présent sur plusieurs événements n'apparaît qu'une fois
   const seen = new Set<string>();

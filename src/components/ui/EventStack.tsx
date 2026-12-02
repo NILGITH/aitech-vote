@@ -67,7 +67,7 @@ export function EventStack({ items }: { items: StackItem[] }) {
               aria-label={`${k + 1} sur ${n} : ${it.title}`}
               aria-hidden={!front}
               className="absolute inset-0 overflow-hidden rounded-[28px] border border-white/10 shadow-[0_40px_80px_-20px_rgba(0,0,0,.75)] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.2,.8,.2,1)]"
-              style={{ ...style, transformOrigin: "50% 100%" }}
+              style={{ ...style, transformOrigin: "50% 100%", pointerEvents: front ? "auto" : "none" }}
             >
               <img src={it.image} alt="" draggable={false} className={`absolute inset-0 h-full w-full object-cover ${front ? "av-kenburns" : ""}`} />
               {/* Les cartes du fond sont voilées pour laisser la vedette à celle de devant */}

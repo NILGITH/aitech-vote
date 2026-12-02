@@ -2,6 +2,7 @@
 create table if not exists public.partners (
   id uuid primary key default gen_random_uuid(),
   event_id uuid references public.events(id) on delete cascade,
+  kind text not null default 'partner' check (kind in ('partner', 'sponsor')),
   name text not null check (char_length(name) between 1 and 80),
   logo_url text,
   website_url text check (website_url is null or website_url ~ '^https?://'),
