@@ -62,8 +62,8 @@ export function PartnerStrip({ partners }: { partners: PK[] }) {
             const hidden = i >= partners.length;
             const inner = (
               <span className="group flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] py-1 pl-1 pr-4 transition-colors hover:border-white/30 hover:bg-white/10">
-                <span className="flex h-8 w-14 items-center justify-center overflow-hidden rounded-full bg-white px-1.5">
-                  {p.logo_url ? <img src={p.logo_url} alt="" className="max-h-6 max-w-full object-contain" loading="lazy" /> : <span className="text-[10px] font-bold text-[#0B1B33]">{p.name.slice(0, 3).toUpperCase()}</span>}
+                <span className="flex h-8 min-w-8 items-center justify-center overflow-hidden rounded-full bg-white px-2.5">
+                  {p.logo_url ? <img src={p.logo_url} alt="" className="h-6 w-auto max-w-[110px] object-contain" /> : <span className="text-[10px] font-bold text-[#0B1B33]">{p.name.slice(0, 3).toUpperCase()}</span>}
                 </span>
                 <span className="whitespace-nowrap text-sm font-medium text-[#DCE3F0] group-hover:text-white">{p.name}</span>
                 {p.kind === "sponsor" && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">Sponsor</span>}
